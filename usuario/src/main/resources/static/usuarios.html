@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Microservicio Usuarios</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    h2 {
+      color: #34495e;
+      margin-top: 30px;
+    }
+    .section {
+      background: #fff;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input, button {
+      margin: 5px;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    pre {
+      background: #ecf0f1;
+      padding: 10px;
+      border-radius: 5px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Microservicio Usuarios</h1>
+
+  <div class="section">
+    <h2>Listar Usuarios</h2>
+    <button onclick="listarUsuarios()">Listar</button>
+    <pre id="listar"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Buscar Usuario por ID</h2>
+    <input type="number" id="userId" placeholder="ID">
+    <button onclick="buscarPorId()">Buscar</button>
+    <pre id="buscarId"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Buscar Usuario por Email</h2>
+    <input type="text" id="userEmail" placeholder="Email">
+    <button onclick="buscarPorEmail()">Buscar</button>
+    <pre id="buscarEmail"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Crear Usuario</h2>
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="text" id="email" placeholder="Email">
+    <input type="number" id="edad" placeholder="Edad">
+    <button onclick="crearUsuario()">Crear</button>
+    <pre id="crear"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Actualizar Usuario (PUT)</h2>
+    <input type="number" id="putId" placeholder="ID">
+    <input type="text" id="putNombre" placeholder="Nuevo Nombre">
+    <input type="text" id="putEmail" placeholder="Nuevo Email">
+    <input type="number" id="putEdad" placeholder="Nueva Edad">
+    <button onclick="actualizarUsuario()">Actualizar</button>
+    <pre id="actualizar"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Actualizar Usuario (PATCH)</h2>
+    <input type="number" id="patchId" placeholder="ID">
+    <input type="text" id="patchNombre" placeholder="Nuevo Nombre (opcional)">
+    <button onclick="actualizarParcial()">Actualizar Parcial</button>
+    <pre id="patch"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Eliminar Usuario</h2>
+    <input type="number" id="deleteId" placeholder="ID">
+    <button onclick="eliminarUsuario()">Eliminar</button>
+    <pre id="delete"></pre>
+  </div>
+
+  <script>
+    const baseUrl = "http://localhost:8080/usuarios";
+
+    function listarUsuarios() {
+      fetch(`${baseUrl}?page=0&size=5`)
+        .then(res => res.json())
+        .then(data => document.getElementById("listar").textContent = JSON.stringify(data, null, 2));
+    }
+
+    function buscarPorId() {
+      const id = document.getElementById("userId").value;
+      fetch(`${baseUrl}/${id}`)
+        .then(res => res.json())
+        .then(data => document.getElementById("buscarId").textContent = JSON.stringify(data, null, 2));
+    }
+
+    function buscarPorEmail() {
+      const email = document.getElementById("userEmail").value;
+      fetch(`${baseUrl}/email/${email}`)
+        .then(res => res.json())
+        .then(data => document.getElementById("buscarEmail").textContent = JSON.stringify(data, null, 2));
+    }
+
+    function crearUsuario() {
+      const usuario = {
+        nombre: document.getElementById("nombre").value,
+        email: document.getElementById("email").value,
+        edad: parseInt(document.getElementById("edad").value)
+      };
+      fetch(baseUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(usuario)
+      })
+      .then(res => res.json())
+      .then(data => document.getElementById("crear").textContent = JSON.stringify(data, null, 2));
+    }
+
+    function actualizarUsuario() {
+      const id = document.getElementById("putId").value;
+      const usuario = {
+        nombre: document.getElementById("putNombre").value,
+        email: document.getElementById("putEmail").value,
+        edad: parseInt(document.getElementById("putEdad").value)
+      };
+      fetch(`${baseUrl}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(usuario)
+      })
+      .then(res => res.json())
+      .then(data => document.getElementById("actualizar").textContent = JSON.stringify(data, null, 2));
+    }
+
+    function actualizarParcial() {
+      const id = document.getElementById("patchId").value;
+      const cambios = {};
+      const nombre = document.getElementById("patchNombre").value;
+      if (nombre) cambios.nombre = nombre;
+
+      fetch(`${baseUrl}/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cambios)
+      })
+      .then(res => res.json())
+      .then(data => document.getElementById("patch").textContent = JSON.stringify(data, null, 2));
+    }
+
+    function eliminarUsuario() {
+      const id = document.getElementById("deleteId").value;
+      fetch(`${baseUrl}/${id}`, { method: "DELETE" })
+        .then(res => document.getElementById("delete").textContent = "Status: " + res.status);
+    }
+  </script>
+</body>
+</html>
